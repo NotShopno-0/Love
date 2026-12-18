@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>I ❤️ U Marisha Wall — 143 Languages</title>
+  <style>
+    /* =========================================================================
+       Design Tokens & Themes (Zero external dependencies, GPU-friendly)
+       ========================================================================= */
+    :root {
+      --bg-deep: #070308;
+      --bg-mid: #140717;
+      --panel-bg: rgba(18, 8, 22, 0.90);
+      --panel-border: rgba(255, 160, 200, 0.28);
+      --text-primary: #fff5fa;
+      --text-muted: rgba(255, 220, 236, 0.72);
+      --accent: #ff5ca8;
+      --accent-soft: rgba(255, 92, 168, 0.26);
+      --glow-color: #ff9fd0;
+      --glow-secondary: rgba(255, 92, 168, 0.58);
+      --card-bg: rgba(255, 240, 248, 0.06);
+      --card-border: rgba(255, 175, 215, 0.36);
+      --dim-opacity: 0.18;
+      --wall-font-scale: 1;
+    }
+
+    body[data-theme="gold"] {
+      --bg-deep: #080604;
+      --bg-mid: #181209;
+      --panel-bg: rgba(22, 17, 9, 0.90);
+      --panel-border: rgba(255, 214, 122, 0.3);
+      --text-primary: #f6f0ff;
+      --text-muted: rgba(236, 224, 255, 0.72);
+      --accent: #ffd166;
+      --accent-soft: rgba(255, 209, 102, 0.25);
+      --glow-color: #efe2ff;
+      --glow-secondary: rgba(212, 175, 255, 0.55);
+      --card-bg: rgba(255, 244, 214, 0.06);
+      --card-border: rgba(255, 214, 122, 0.36);
+    }
+
+    body[data-theme="crimson"] {
+      --bg-deep: #090305;
+      --bg-mid: #1b050b;
+      --panel-bg: rgba(24, 7, 12, 0.90);
+      --panel-border: rgba(255, 120, 145, 0.3);
+      --text-primary: #fff6ea;
+      --text-muted: rgba(255, 232, 208, 0.72);
+      --accent: #ff3b5c;
+      --accent-soft: rgba(255, 59, 92, 0.26);
+      --glow-color: #ffe8c8;
+      --glow-secondary: rgba(255, 92, 118, 0.56);
+      --card-bg: rgba(255, 236, 216, 0.06);
+      --card-border: rgba(255, 165, 180, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 28%, var(--bg-mid) 0%, var(--bg-deep) 78%);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", "Noto Sans Arabic", sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    /* App Shell: docked header, fluid viewport, docked footer */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Docked Top Bar */
+    #top-bar {
+      flex: 0 0 auto;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--panel-border);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn.is-active {
+      background: var(--accent);
+      border-color: var(--glow-color);
+      color: #12040c;
+      box-shadow: 0 0 18px var(--glow-secondary);
+    }
+
+    /* Main Canvas Viewport */
+    #viewport {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    #viewport:active {
+      cursor: grabbing;
+    }
+
+    #star-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* GPU-composited Wall Layer */
+    #wall-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1560px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: center;
+      gap: 10px;
+      padding: 28px;
+      z-index: 2;
+      transform: translate3d(0px, 0px, 0) scale3d(1, 1, 1);
+      transform-origin: 0 0;
+      will-change: transform;
+      font-size: calc(15px * var(--wall-font-scale));
+    }
+
+    /* Uniform Glowing Phrase Cards (NO language pills, NO blur filter) */
+    .phrase-card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--glow-color);
+      font-size: 1em;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      opacity: 1;
+      box-shadow:
+        0 0 12px var(--accent-soft),
+        0 0 22px rgba(255, 255, 255, 0.05),
+        inset 0 0 6px rgba(255, 255, 255, 0.05);
+      text-shadow:
+        0 0 9px var(--glow-secondary),
+        0 0 20px var(--accent-soft);
+      will-change: opacity, box-shadow;
+    }
+
+    .phrase-text bdi {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* GPU Spotlight Halo */
+    #spotlight-halo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 46px;
+      border-radius: 16px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 3;
+      border: 1.5px solid var(--accent);
+      background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 75%);
+      box-shadow: 0 0 36px var(--glow-secondary);
+      transform: translate3d(0px, 0px, 0) scale3d(1, 1, 1);
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    /* During Reel Mode OVERVIEW: ALL lines glow brightly together */
+    body.reel-mode.reel-overview .phrase-card {
+      opacity: 1;
+      box-shadow:
+        0 0 16px var(--glow-secondary),
+        0 0 32px var(--accent-soft),
+        inset 0 0 8px rgba(255, 255, 255, 0.08);
+      text-shadow:
+        0 0 11px var(--glow-color),
+        0 0 24px var(--glow-secondary);
+    }
+
+    /* During Reel Mode SPOTLIGHT (gliding/holding): dim non-focused lines to ~0.18 */
+    body.reel-mode.reel-spotlight .phrase-card {
+      opacity: var(--dim-opacity);
+      box-shadow: none;
+      text-shadow: none;
+    }
+
+    body.reel-mode.reel-spotlight .phrase-card.is-spotlight {
+      opacity: 1;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--glow-color);
+      box-shadow:
+        0 0 24px var(--glow-secondary),
+        0 0 48px var(--accent-soft),
+        inset 0 0 12px var(--accent-soft);
+      text-shadow:
+        0 0 10px var(--glow-color),
+        0 0 24px var(--glow-secondary);
+    }
+
+    /* Docked Bottom Controls */
+    #bottom-bar {
+      flex: 0 0 auto;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 10px;
+      background: var(--panel-bg);
+      border-top: 1px solid var(--panel-border);
+    }
+
+    /* Floating Restore UI Button (only when UI is hidden outside Reel Mode) */
+    #restore-ui-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 40;
+    }
+
+    body.ui-hidden:not(.reel-mode) #top-bar,
+    body.ui-hidden:not(.reel-mode) #bottom-bar {
+      display: none;
+    }
+
+    body.ui-hidden:not(.reel-mode) #restore-ui-btn {
+      display: inline-flex;
+    }
+
+    /* Reel Mode Minimal Overlay */
+    #reel-pill {
+      display: none;
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(12, 5, 16, 0.88);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 24px var(--glow-secondary);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #reel-exit-hint {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(12, 5, 16, 0.82);
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Top-left tap exit hotspot during Reel Mode */
+    #reel-exit-hotspot {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 88px;
+      height: 88px;
+      z-index: 49;
+      background: transparent;
+      border: none;
+    }
+
+    body.reel-mode #top-bar,
+    body.reel-mode #bottom-bar,
+    body.reel-mode #restore-ui-btn,
+    body.reel-mode #error-banner {
+      display: none !important;
+    }
+
+    body.reel-mode #reel-pill,
+    body.reel-mode #reel-exit-hint,
+    body.reel-mode #reel-exit-hotspot {
+      display: block;
+    }
+
+    /* Non-blocking Error Banner (hidden in Reel Mode) */
+    #error-banner {
+      display: none;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      top: 60px;
+      z-index: 60;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(90, 12, 28, 0.94);
+      border: 1px solid rgba(255, 150, 170, 0.6);
+      color: #fff2f4;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    #error-banner.is-visible {
+      display: block;
+    }
+
+    /* Selected Phrase Toast (non-Reel Mode) */
+    #inspect-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      z-index: 35;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-primary);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #inspect-toast.is-visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body data-theme="rose">
+  <div id="app-shell">
+    <!-- Docked Top Bar -->
+    <header id="top-bar">
+      <div class="brand-group">
+        <span class="brand-title">I ❤️ U Marisha</span>
+        <span class="badge-count">143 Languages</span>
+      </div>
+      <button id="theme-btn" class="btn" type="button">Theme: Rose &amp; Ice</button>
+    </header>
+
+    <!-- Interactive Wall Viewport -->
+    <main id="viewport" aria-label="143 Languages Glowing Wall">
+      <canvas id="star-canvas"></canvas>
+      <div id="wall-layer"></div>
+    </main>
+
+    <!-- Docked Bottom Controls -->
+    <nav id="bottom-bar" aria-label="Wall Controls">
+      <button id="reel-btn" class="btn" type="button">Reel Mode (143)</button>
+      <button id="size-btn" class="btn" type="button">Size: M</button>
+      <button id="zoom-out-btn" class="btn" type="button">Zoom -</button>
+      <button id="zoom-in-btn" class="btn" type="button">Zoom +</button>
+      <button id="reset-btn" class="btn" type="button">Reset</button>
+      <button id="hide-ui-btn" class="btn" type="button">Hide UI</button>
+    </nav>
+  </div>
+
+  <!-- Restore UI Button -->
+  <button id="restore-ui-btn" class="btn" type="button">Show UI</button>
+
+  <!-- Reel Mode Overlays -->
+  <div id="reel-pill" aria-live="polite">Overview • 143 Languages</div>
+  <div id="reel-exit-hint">Double-tap or tap top-left to exit Reel Mode</div>
+  <button id="reel-exit-hotspot" type="button" aria-label="Exit Reel Mode"></button>
+
+  <!-- Inspect Toast & Error Banner -->
+  <div id="inspect-toast" role="status"></div>
+  <div id="error-banner" role="alert"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =====================================================================
+      // 143 Unique Languages ("I love you ..." paired with isolated Marisha)
+      // =====================================================================
+      const LANGUAGES_143 = [
+        ["English", "I love you"],
+        ["Bangla", "আমি তোমাকে ভালোবাসি"],
+        ["Spanish", "Te amo"],
+        ["French", "Je t'aime"],
+        ["German", "Ich liebe dich"],
+        ["Italian", "Ti amo"],
+        ["Portuguese", "Eu te amo"],
+        ["Russian", "Я тебя люблю"],
+        ["Japanese", "愛してる"],
+        ["Korean", "사랑해"],
+        ["Mandarin", "我爱你"],
+        ["Cantonese", "我好掛住你"],
+        ["Arabic", "أحبك"],
+        ["Hindi", "मैं तुमसे प्यार करता हूँ"],
+        ["Urdu", "میں تم سے پیار کرتا ہوں"],
+        ["Turkish", "Seni seviyorum"],
+        ["Greek", "Σ' αγαπώ"],
+        ["Hebrew", "אני אוהב אותך"],
+        ["Persian", "دوستت دارم"],
+        ["Vietnamese", "Anh yêu em"],
+        ["Thai", "ฉันรักคุณ"],
+        ["Indonesian", "Aku cinta kamu"],
+        ["Malay", "Saya cinta padamu"],
+        ["Tagalog", "Mahal kita"],
+        ["Swahili", "Nakupenda"],
+        ["Dutch", "Ik hou van jou"],
+        ["Polish", "Kocham cię"],
+        ["Swedish", "Jag älskar dig"],
+        ["Norwegian", "Jeg elsker deg"],
+        ["Danish", "Jeg elsker dig"],
+        ["Finnish", "Rakastan sinua"],
+        ["Hungarian", "Szeretlek"],
+        ["Czech", "Miluji tě"],
+        ["Slovak", "Ľúbim ťa"],
+        ["Romanian", "Te iubesc"],
+        ["Bulgarian", "Обичам те"],
+        ["Ukrainian", "Я тебе кохаю"],
+        ["Croatian", "Volim te"],
+        ["Serbian", "Волим те"],
+        ["Slovenian", "Ljubim te"],
+        ["Estonian", "Ma armastan sind"],
+        ["Latvian", "Es tevi mīlu"],
+        ["Lithuanian", "Aš tave myliu"],
+        ["Icelandic", "Ég elska þig"],
+        ["Irish", "Tá grá agam ort"],
+        ["Scottish Gaelic", "Tha gaol agam ort"],
+        ["Welsh", "Rwy'n dy garu di"],
+        ["Basque", "Maite zaitut"],
+        ["Catalan", "T'estimo"],
+        ["Galician", "Quérote"],
+        ["Tamil", "நான் உன்னை காதலிக்கிறேன்"],
+        ["Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను"],
+        ["Marathi", "मी तुझ्यावर प्रेम करतो"],
+        ["Gujarati", "હું તને પ્રેમ કરું છું"],
+        ["Punjabi", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+        ["Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+        ["Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+        ["Odia", "ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],
+        ["Assamese", "মই তোমাক ভাল পাওঁ"],
+        ["Nepali", "म तिमीलाई माया गर्छु"],
+        ["Sinhala", "මම ඔබට ආදරෙයි"],
+        ["Khmer", "ខ្ញុំស្រឡាញ់អ្នក"],
+        ["Lao", "ຂ້ອຍຮັກເຈົ້າ"],
+        ["Burmese", "မင်းကိုချစ်တယ်"],
+        ["Mongolian", "Би чамд хайртай"],
+        ["Kazakh", "Мен сені жақсы көремін"],
+        ["Uzbek", "Men seni sevaman"],
+        ["Azerbaijani", "Səni sevirəm"],
+        ["Georgian", "მე შენ მიყვარხარ"],
+        ["Armenian", "Ես քեզ սիրումեմ"],
+        ["Amharic", "እወድሃለሁ"],
+        ["Yoruba", "Mo nifẹ rẹ"],
+        ["Igbo", "A hụrụ m gị n'anya"],
+        ["Zulu", "Ngiyakuthanda"],
+        ["Xhosa", "Ndiyakuthanda"],
+        ["Afrikaans", "Ek is lief vir jou"],
+        ["Hausa", "Ina sonki"],
+        ["Somali", "Waan ku jeclahay"],
+        ["Maltese", "Inħobbok"],
+        ["Albanian", "Të dua"],
+        ["Macedonian", "Те сакам"],
+        ["Bosnian", "Volim te"],
+        ["Belarusian", "Я цябе кахаю"],
+        ["Luxembourgish", "Ech hunn dech gär"],
+        ["Frisian", "Ik hâld fan dy"],
+        ["Esperanto", "Mi amas vin"],
+        ["Latin", "Te amo"],
+        ["Hawaiian", "Aloha au ia 'oe"],
+        ["Maori", "Aroha ahau ki a koe"],
+        ["Samoan", "Ou te alofa ia te oe"],
+        ["Fijian", "Au lomani iko"],
+        ["Tongan", "Oku ouofa atu"],
+        ["Javanese", "Aku tresna kowe"],
+        ["Sundanese", "Abdi bogoh ka anjeun"],
+        ["Balinese", "Tiang tresna ring ragane"],
+        ["Cebuano", "Gihigugma tika"],
+        ["Ilocano", "Ay-ayatenka"],
+        ["Hiligaynon", "Palangga ko ikaw"],
+        ["Waray", "Hinihigugma ko ikaw"],
+        ["Kapampangan", "Kaluguran daka"],
+        ["Bikol", "Namumutan ta ka"],
+        ["Kurdish", "Ez hez te dikim"],
+        ["Pashto", "زه له تا سره مینه لرم"],
+        ["Sindhi", "مان توهان سان پيار ڪريان ٿو"],
+        ["Kashmiri", "بہٕ چھُس تُہؠ سٟتؠ مۄحبت کران"],
+        ["Konkani", "हांव तुज्या मोग करतां"],
+        ["Maithili", "हम अहाँसँ प्रेम करै छी"],
+        ["Bhojpuri", "हम तोहरा से प्यार करीला"],
+        ["Dogri", "मैं तुसेंगी प्यार करदा आं"],
+        ["Manipuri", "ꯑꯩꯅꯥ ꯅꯪꯕꯨ ꯅꯨꯡꯁꯤ"],
+        ["Santali", "ᱤᱧ ᱟᱢ ᱤᱧ ᱫᱩᱞᱟᱹᱲ ᱢᱮᱭᱟ"],
+        ["Tibetan", "ང་ཁྱོད་ལ་དགའ་པོ་ཡོད"],
+        ["Dzongkha", "ང་ཁྱོད་ལ་དགའ"],
+        ["Uyghur", "مەن سىزنى ياخشى كۆرىمەن"],
+        ["Tajik", "Ман туро дӯст медорам"],
+        ["Turkmen", "Men seni söýýärin"],
+        ["Kyrgyz", "Мен сени сүйөм"],
+        ["Tatar", "Мин сине яратам"],
+        ["Bashkir", "Мин һине яратам"],
+        ["Chuvash", "Эпӗ сана юрататӑп"],
+        ["Chechen", "Суна хьо веза"],
+        ["Avar", "Дие мун бокьула"],
+        ["Ossetian", "Æз дæ уарзын"],
+        ["Breton", "Karout a ran ac'hanout"],
+        ["Cornish", "Me a'th kar"],
+        ["Manx", "Ta graih aym ort"],
+        ["Sardinian", "Ti cherzo bene"],
+        ["Corsican", "Ti tengu caru"],
+        ["Sicilian", "Ti vogghiu beni"],
+        ["Venetian", "Te vojo ben"],
+        ["Neapolitan", "Te voglio bbene"],
+        ["Friulian", "Ti vuei ben"],
+        ["Occitan", "T'aimi"],
+        ["Aragonese", "T'estimo"],
+        ["Asturian", "Quérote"],
+        ["Extremaduran", "Te quieru"],
+        ["Romansh", "Jau ta tugn"],
+        ["Faroese", "Eg elski teg"],
+        ["Greenlandic", "Asavakkit"],
+        ["Inuktitut", "ᐱᒋᔭᐅᔪᒪᕗᑎᑦ"],
+        ["Cherokee", "ᎠᏴ ᎨᏳᎢ"],
+        ["Navajo", "Ayóó'ánósh'ní"],
+        ["Quechua", "Kuyayki"],
+        ["Guarani", "Rohayhu"],
+        ["Aymara", "Munsmawa"],
+        ["Haitian Creole", "Mwen renmen ou"],
+        ["Jamaican Patois", "Mi luv yuh"],
+        ["Tok Pisin", "Mi laikim yu"],
+        ["Tetum", "Ha'u hadomi o"],
+        ["Chamorro", "Hu guaiya hao"],
+        ["Tahitian", "Ua here vau ia oe"],
+        ["Rapa Nui", "Ka aroha koe"],
+        ["Wolof", "Nopp naa la"],
+        ["Lingala", "Nalingi yo"],
+        ["Kinyarwanda", "Ndagukunda"],
+        ["Luganda", "Nkukwagala"],
+        ["Shona", "Ndinokuda"],
+        ["Tswana", "Ke a go rata"],
+        ["Sotho", "Ke a o rata"],
+        ["Tigrinya", "የፍቅረካ እየ"],
+        ["Oromo", "Sin jaalladha"],
+        ["Fulani", "Mi yidi ma"],
+        ["Ewe", "Melɔ̃ wò"],
+        ["Twi", "Me dɔ wo"],
+        ["Kabyle", "Ḥemmleɣ-k"],
+        ["Tamazight", "Kiyyiɣ"],
+        ["Sami", "Ráhkis lean dutnje"],
+        ["Kashubian", "Jô ce kochóm"],
+        ["Sorbian", "Lubuju će"],
+        ["Moldovan", "Te iubesc"],
+        ["Aramaic", "ܡܚܒܢܐ ܠܟ"]
+      ];
+
+      const PHRASES_143 = LANGUAGES_143.slice(0, 143);
+
+      const THEMES = [
+        { id: "rose", label: "Rose & Ice" },
+        { id: "gold", label: "Gold & Lavender" },
+        { id: "crimson", label: "Crimson & Champagne" }
+      ];
+
+      const SIZE_PRESETS = [
+        { label: "S", factor: 0.84 },
+        { label: "M", factor: 1.0 },
+        { label: "L", factor: 1.22 }
+      ];
+
+      const MIN_SCALE = 0.22;
+      const MAX_SCALE = 2.6;
+      const REEL_OVERVIEW_SECONDS = 3.5;
+      const REEL_STEP_SECONDS = 1.35;
+
+      // Null-safe DOM references
+      let viewport = null;
+      let wallLayer = null;
+      let starCanvas = null;
+      let starCtx = null;
+      let spotlightHalo = null;
+      let themeBtn = null;
+      let reelBtn = null;
+      let sizeBtn = null;
+      let zoomOutBtn = null;
+      let zoomInBtn = null;
+      let resetBtn = null;
+      let hideUiBtn = null;
+      let restoreUiBtn = null;
+      let reelPill = null;
+      let reelExitHint = null;
+      let reelExitHotspot = null;
+      let inspectToast = null;
+      let errorBanner = null;
+
+      // State
+      let themeIdx = 0;
+      let sizeIdx = 1;
+      let scale = 1;
+      let panX = 0;
+      let panY = 0;
+
+      // Drag / pinch state
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragOriginX = 0;
+      let dragOriginY = 0;
+      let pointerMoved = false;
+      let activePointers = new Map();
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let lastTapTime = 0;
+
+      // Reel Mode state
+      let reelActive = false;
+      let reelSequence = [];
+      let reelStepIndex = 0;
+      let reelPhase = "overview"; // "overview" | "gliding" | "holding"
+      let reelPhaseElapsed = 0;
+      let overviewFromX = 0;
+      let overviewFromY = 0;
+      let overviewFromScale = 0.4;
+      let overviewToX = 0;
+      let overviewToY = 0;
+      let overviewToScale = 0.35;
+      let glideFromX = 0;
+      let glideFromY = 0;
+      let glideFromScale = 1;
+      let glideToX = 0;
+      let glideToY = 0;
+      let glideToScale = 1.48;
+      let currentSpotlightCard = null;
+      let haloX = 0;
+      let haloY = 0;
+      let haloW = 240;
+      let haloH = 46;
+      let spotlightFade = 0;
+      let lastRafTime = 0;
+      let hintTimerId = null;
+      let toastTimerId = null;
+
+      const cardEntries = [];
+      let wallMetrics = { width: 1560, height: 900 };
+      let stars = [];
+
+      function showError(msg) {
+        if (reelActive || !errorBanner) return;
+        errorBanner.textContent = "Notice: " + msg;
+        errorBanner.classList.add("is-visible");
+      }
+
+      function clearError() {
+        if (errorBanner) {
+          errorBanner.textContent = "";
+          errorBanner.classList.remove("is-visible");
+        }
+      }
+
+      function on(el, eventName, handler, options) {
+        if (el && typeof el.addEventListener === "function") {
+          el.addEventListener(eventName, handler, options);
+        }
+      }
+
+      function clampScale(s) {
+        if (!Number.isFinite(s)) return 1;
+        return Math.max(MIN_SCALE, Math.min(MAX_SCALE, s));
+      }
+
+      function easeInOutQuint(t) {
+        const x = Math.max(0, Math.min(1, t));
+        return x < 0.5
+          ? 16 * x * x * x * x * x
+          : 1 - Math.pow(-2 * x + 2, 5) / 2;
+      }
+
+      function applyWallTransform(offsetX, offsetY) {
+        if (!wallLayer) return;
+        const ox = Number.isFinite(offsetX) ? offsetX : 0;
+        const oy = Number.isFinite(offsetY) ? offsetY : 0;
+        const tx = (Number.isFinite(panX) ? panX : 0) + ox;
+        const ty = (Number.isFinite(panY) ? panY : 0) + oy;
+        const sc = clampScale(scale);
+        wallLayer.style.transform =
+          "translate3d(" + tx.toFixed(2) + "px, " + ty.toFixed(2) + "px, 0) scale3d(" + sc.toFixed(4) + ", " + sc.toFixed(4) + ", 1)";
+      }
+
+      function measureWallMetrics() {
+        if (!wallLayer) return;
+        wallMetrics.width = wallLayer.offsetWidth || 1560;
+        wallMetrics.height = wallLayer.offsetHeight || 900;
+        for (let i = 0; i < cardEntries.length; i++) {
+          const entry = cardEntries[i];
+          const el = entry.el;
+          if (!el) continue;
+          entry.cx = el.offsetLeft + el.offsetWidth * 0.5;
+          entry.cy = el.offsetTop + el.offsetHeight * 0.5;
+          entry.width = el.offsetWidth || 220;
+          entry.height = el.offsetHeight || 42;
+        }
+      }
+
+      // Build uniform glowing cards with NO language name labels
+      function buildWallCards() {
+        if (!wallLayer) return;
+        const frag = document.createDocumentFragment();
+        cardEntries.length = 0;
+
+        for (let i = 0; i < PHRASES_143.length; i++) {
+          const [lang, phrase] = PHRASES_143[i];
+          const card = document.createElement("div");
+          card.className = "phrase-card";
+          card.dataset.index = String(i);
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "phrase-text";
+          textSpan.appendChild(document.createTextNode(phrase + " "));
+
+          const nameBdi = document.createElement("bdi");
+          nameBdi.setAttribute("dir", "ltr");
+          nameBdi.textContent = "Marisha";
+          textSpan.appendChild(nameBdi);
+
+          card.appendChild(textSpan);
+          frag.appendChild(card);
+
+          cardEntries.push({
+            index: i,
+            lang: lang,
+            phrase: phrase,
+            el: card,
+            cx: 0,
+            cy: 0,
+            width: 220,
+            height: 42
+          });
+        }
+
+        wallLayer.innerHTML = "";
+        wallLayer.appendChild(frag);
+
+        spotlightHalo = document.createElement("div");
+        spotlightHalo.id = "spotlight-halo";
+        spotlightHalo.setAttribute("aria-hidden", "true");
+        wallLayer.appendChild(spotlightHalo);
+
+        measureWallMetrics();
+      }
+
+      function resizeStars() {
+        if (!starCanvas || !viewport) return;
+        const rect = viewport.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        starCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        starCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        if (starCtx) {
+          starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        const count = Math.min(110, Math.max(40, Math.floor((rect.width * rect.height) / 14000)));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * rect.width,
+            y: Math.random() * rect.height,
+            r: 0.6 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.6 + Math.random() * 1.4
+          });
+        }
+      }
+
+      function drawStars(nowSec) {
+        if (!starCtx || !starCanvas || !viewport) return;
+        const rect = viewport.getBoundingClientRect();
+        starCtx.clearRect(0, 0, rect.width, rect.height);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = 0.22 + 0.48 * (0.5 + 0.5 * Math.sin(nowSec * s.speed + s.phase));
+          starCtx.fillStyle = "rgba(255, 245, 250, " + alpha.toFixed(3) + ")";
+          starCtx.beginPath();
+          starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          starCtx.fill();
+        }
+      }
+
+      function centerWallView() {
+        if (!viewport) return;
+        const rect = viewport.getBoundingClientRect();
+        scale = clampScale(Math.min(1, (rect.width - 24) / Math.max(1, wallMetrics.width)));
+        panX = (rect.width - wallMetrics.width * scale) * 0.5;
+        panY = 16;
+        applyWallTransform(0, 0);
+      }
+
+      function zoomAround(factor, clientX, clientY) {
+        if (!viewport || reelActive) return;
+        const rect = viewport.getBoundingClientRect();
+        const cx = typeof clientX === "number" ? clientX - rect.left : rect.width * 0.5;
+        const cy = typeof clientY === "number" ? clientY - rect.top : rect.height * 0.5;
+        const nextScale = clampScale(scale * factor);
+        const ratio = nextScale / scale;
+        panX = cx - (cx - panX) * ratio;
+        panY = cy - (cy - panY) * ratio;
+        scale = nextScale;
+        applyWallTransform(0, 0);
+      }
+
+      function showToast(text) {
+        if (!inspectToast || reelActive) return;
+        inspectToast.textContent = text;
+        inspectToast.classList.add("is-visible");
+        if (toastTimerId) clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(function () {
+          if (inspectToast) inspectToast.classList.remove("is-visible");
+        }, 2200);
+      }
+
+      function buildReelSequence143() {
+        const rest = [];
+        for (let i = 2; i < PHRASES_143.length; i++) {
+          rest.push(i);
+        }
+        for (let i = rest.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = rest[i];
+          rest[i] = rest[j];
+          rest[j] = tmp;
+        }
+        return [0, 1].concat(rest);
+      }
+
+      function computeOverviewTransform() {
+        if (!viewport) return { x: 0, y: 0, scale: 0.35 };
+        const rect = viewport.getBoundingClientRect();
+        const fitW = (rect.width * 0.94) / Math.max(1, wallMetrics.width);
+        const fitH = (rect.height * 0.88) / Math.max(1, wallMetrics.height);
+        const s = clampScale(Math.min(fitW, fitH));
+        return {
+          x: (rect.width - wallMetrics.width * s) * 0.5,
+          y: (rect.height - wallMetrics.height * s) * 0.5,
+          scale: s
+        };
+      }
+
+      function computeCardFocusTransform(index, targetScale) {
+        if (!viewport) return { x: 0, y: 0, scale: 1 };
+        const rect = viewport.getBoundingClientRect();
+        const entry = cardEntries[index];
+        const s = clampScale(targetScale);
+        if (!entry) {
+          return { x: rect.width * 0.5, y: rect.height * 0.5, scale: s };
+        }
+        return {
+          x: rect.width * 0.5 - entry.cx * s,
+          y: rect.height * 0.5 - entry.cy * s,
+          scale: s
+        };
+      }
+
+      function applySpotlightToCard(index) {
+        if (currentSpotlightCard) {
+          currentSpotlightCard.classList.remove("is-spotlight");
+          currentSpotlightCard = null;
+        }
+        const entry = cardEntries[index];
+        if (!entry || !entry.el) return;
+        entry.el.classList.add("is-spotlight");
+        currentSpotlightCard = entry.el;
+
+        haloW = entry.width + 24;
+        haloH = entry.height + 16;
+        haloX = entry.cx - haloW * 0.5;
+        haloY = entry.cy - haloH * 0.5;
+
+        if (reelPill) {
+          reelPill.textContent = entry.lang + " " + (reelStepIndex + 1) + " / " + reelSequence.length;
+        }
+      }
+
+      function prepareReelStep(stepIdx) {
+        reelStepIndex = stepIdx;
+        const cardIndex = reelSequence[stepIdx];
+        document.body.classList.remove("reel-overview");
+        document.body.classList.add("reel-spotlight");
+        applySpotlightToCard(cardIndex);
+
+        glideFromX = panX;
+        glideFromY = panY;
+        glideFromScale = scale;
+
+        const target = computeCardFocusTransform(cardIndex, 1.48);
+        glideToX = target.x;
+        glideToY = target.y;
+        glideToScale = target.scale;
+
+        reelPhase = "gliding";
+        reelPhaseElapsed = 0;
+      }
+
+      function enterReelMode() {
+        measureWallMetrics();
+        reelActive = true;
+        document.body.classList.add("reel-mode", "reel-overview");
+        document.body.classList.remove("reel-spotlight");
+        if (reelBtn) {
+          reelBtn.classList.add("is-active");
+          reelBtn.textContent = "Reel: ON";
+        }
+        clearError();
+
+        reelSequence = buildReelSequence143();
+        const overview = computeOverviewTransform();
+        overviewFromX = panX;
+        overviewFromY = panY;
+        overviewFromScale = scale;
+        overviewToX = overview.x;
+        overviewToY = overview.y;
+        overviewToScale = overview.scale;
+
+        if (currentSpotlightCard) {
+          currentSpotlightCard.classList.remove("is-spotlight");
+          currentSpotlightCard = null;
+        }
+        spotlightFade = 0;
+        reelPhase = "overview";
+        reelPhaseElapsed = 0;
+
+        if (reelPill) {
+          reelPill.textContent = "Overview • 143 Languages";
+        }
+        if (reelExitHint) {
+          reelExitHint.style.opacity = "1";
+          if (hintTimerId) clearTimeout(hintTimerId);
+          hintTimerId = setTimeout(function () {
+            if (reelExitHint && reelActive) {
+              reelExitHint.style.opacity = "0";
+            }
+          }, 2600);
+        }
+      }
+
+      function exitReelMode() {
+        if (!reelActive) return;
+        reelActive = false;
+        document.body.classList.remove("reel-mode", "reel-overview", "reel-spotlight");
+        if (reelBtn) {
+          reelBtn.classList.remove("is-active");
+          reelBtn.textContent = "Reel Mode (143)";
+        }
+        if (currentSpotlightCard) {
+          currentSpotlightCard.classList.remove("is-spotlight");
+          currentSpotlightCard = null;
+        }
+        if (spotlightHalo) {
+          spotlightHalo.style.opacity = "0";
+        }
+        centerWallView();
+      }
+
+      function animate(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - lastRafTime) / 1000));
+        lastRafTime = now;
+        const nowSec = now / 1000;
+
+        drawStars(nowSec);
+
+        if (reelActive && reelSequence.length > 0) {
+          if (reelPhase === "overview") {
+            reelPhaseElapsed += dt;
+            const t = Math.min(1, reelPhaseElapsed / REEL_OVERVIEW_SECONDS);
+            const e = easeInOutQuint(t);
+            panX = overviewFromX + (overviewToX - overviewFromX) * e;
+            panY = overviewFromY + (overviewToY - overviewFromY) * e;
+            scale = overviewFromScale + (overviewToScale - overviewFromScale) * e;
+
+            const driftX = Math.sin(nowSec * 0.8) * 3;
+            const driftY = Math.cos(nowSec * 0.6) * 2.5;
+            applyWallTransform(driftX, driftY);
+
+            if (spotlightHalo) {
+              spotlightHalo.style.opacity = "0";
+            }
+
+            if (t >= 1) {
+              panX = overviewToX;
+              panY = overviewToY;
+              scale = overviewToScale;
+              prepareReelStep(0);
+            }
+          } else {
+            const glideDur = REEL_STEP_SECONDS * 0.56;
+            const holdDur = REEL_STEP_SECONDS * 0.44;
+
+            if (reelPhase === "gliding") {
+              reelPhaseElapsed += dt;
+              const t = Math.min(1, reelPhaseElapsed / glideDur);
+              const e = easeInOutQuint(t);
+              panX = glideFromX + (glideToX - glideFromX) * e;
+              panY = glideFromY + (glideToY - glideFromY) * e;
+              scale = glideFromScale + (glideToScale - glideFromScale) * e;
+              spotlightFade = Math.min(1, spotlightFade + dt * 2.6);
+              applyWallTransform(0, 0);
+
+              if (t >= 1) {
+                reelPhase = "holding";
+                reelPhaseElapsed = 0;
+              }
+            } else if (reelPhase === "holding") {
+              reelPhaseElapsed += dt;
+              spotlightFade = 1;
+              const driftX = Math.sin(nowSec * 1.2) * 2.8;
+              const driftY = Math.cos(nowSec * 0.9) * 2.0;
+              applyWallTransform(driftX, driftY);
+
+              if (reelPhaseElapsed >= holdDur) {
+                if (reelStepIndex + 1 < reelSequence.length) {
+                  prepareReelStep(reelStepIndex + 1);
+                } else {
+                  reelSequence = buildReelSequence143();
+                  prepareReelStep(0);
+                }
+              }
+            }
+
+            if (spotlightHalo) {
+              const pulse = 1 + 0.03 * Math.sin(nowSec * 3.0);
+              spotlightHalo.style.width = haloW.toFixed(1) + "px";
+              spotlightHalo.style.height = haloH.toFixed(1) + "px";
+              spotlightHalo.style.opacity = (spotlightFade * 0.85).toFixed(3);
+              spotlightHalo.style.transform =
+                "translate3d(" + haloX.toFixed(2) + "px, " + haloY.toFixed(2) + "px, 0) scale3d(" + pulse.toFixed(3) + ", " + pulse.toFixed(3) + ", 1)";
+            }
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function bindControls() {
+        on(themeBtn, "click", function () {
+          themeIdx = (themeIdx + 1) % THEMES.length;
+          const t = THEMES[themeIdx];
+          document.body.setAttribute("data-theme", t.id);
+          if (themeBtn) themeBtn.textContent = "Theme: " + t.label;
+        });
+
+        on(sizeBtn, "click", function () {
+          sizeIdx = (sizeIdx + 1) % SIZE_PRESETS.length;
+          const preset = SIZE_PRESETS[sizeIdx];
+          if (sizeBtn) sizeBtn.textContent = "Size: " + preset.label;
+          document.documentElement.style.setProperty("--wall-font-scale", String(preset.factor));
+          measureWallMetrics();
+          if (!reelActive) centerWallView();
+        });
+
+        on(zoomOutBtn, "click", function () {
+          zoomAround(0.82);
+        });
+
+        on(zoomInBtn, "click", function () {
+          zoomAround(1.22);
+        });
+
+        on(resetBtn, "click", function () {
+          if (reelActive) exitReelMode();
+          centerWallView();
+        });
+
+        on(hideUiBtn, "click", function () {
+          document.body.classList.add("ui-hidden");
+        });
+
+        on(restoreUiBtn, "click", function () {
+          document.body.classList.remove("ui-hidden");
+        });
+
+        on(reelBtn, "click", function () {
+          if (reelActive) exitReelMode();
+          else enterReelMode();
+        });
+
+        on(reelExitHotspot, "click", function () {
+          exitReelMode();
+        });
+
+        on(viewport, "pointerdown", function (e) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          pointerMoved = false;
+
+          if (activePointers.size === 1 && !reelActive) {
+            isDragging = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            dragOriginX = panX;
+            dragOriginY = panY;
+          } else if (activePointers.size === 2 && !reelActive) {
+            const pts = Array.from(activePointers.values());
+            pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            pinchStartScale = scale;
+          }
+        });
+
+        on(viewport, "pointermove", function (e) {
+          if (!activePointers.has(e.pointerId)) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (reelActive) return;
+
+          if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            const midX = (pts[0].x + pts[1].x) * 0.5;
+            const midY = (pts[0].y + pts[1].y) * 0.5;
+            const rect = viewport.getBoundingClientRect();
+            const nextScale = clampScale(pinchStartScale * (dist / pinchStartDist));
+            const ratio = nextScale / scale;
+            const vx = midX - rect.left;
+            const vy = midY - rect.top;
+            panX = vx - (vx - panX) * ratio;
+            panY = vy - (vy - panY) * ratio;
+            scale = nextScale;
+            applyWallTransform(0, 0);
+            pointerMoved = true;
+            return;
+          }
+
+          if (isDragging) {
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            if (Math.hypot(dx, dy) > 6) pointerMoved = true;
+            panX = dragOriginX + dx;
+            panY = dragOriginY + dy;
+            applyWallTransform(0, 0);
+          }
+        });
+
+        function handlePointerEnd(e) {
+          activePointers.delete(e.pointerId);
+          if (activePointers.size < 2) pinchStartDist = 0;
+          if (activePointers.size === 0) isDragging = false;
+
+          if (!pointerMoved) {
+            const now = Date.now();
+            if (reelActive && now - lastTapTime < 340) {
+              exitReelMode();
+              lastTapTime = 0;
+              return;
+            }
+            lastTapTime = now;
+
+            if (!reelActive) {
+              const card = e.target && e.target.closest ? e.target.closest(".phrase-card") : null;
+              if (card) {
+                const idx = Number(card.dataset.index);
+                const item = PHRASES_143[idx];
+                if (item) {
+                  showToast(item[0] + ": " + item[1] + " Marisha");
+                }
+              }
+            }
+          }
+        }
+
+        on(viewport, "pointerup", handlePointerEnd);
+        on(viewport, "pointercancel", handlePointerEnd);
+
+        on(viewport, "wheel", function (e) {
+          if (reelActive) return;
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          zoomAround(factor, e.clientX, e.clientY);
+        }, { passive: false });
+
+        on(window, "resize", function () {
+          resizeStars();
+          measureWallMetrics();
+          if (reelActive) {
+            const ov = computeOverviewTransform();
+            overviewToX = ov.x;
+            overviewToY = ov.y;
+            overviewToScale = ov.scale;
+            if (reelPhase !== "overview" && reelSequence.length > 0) {
+              const tgt = computeCardFocusTransform(reelSequence[reelStepIndex], 1.48);
+              glideToX = tgt.x;
+              glideToY = tgt.y;
+              glideToScale = tgt.scale;
+            }
+          } else {
+            centerWallView();
+          }
+        });
+
+        on(window, "error", function (ev) {
+          showError(ev && ev.message ? ev.message : "Unexpected rendering error");
+        });
+        on(window, "unhandledrejection", function (ev) {
+          showError(ev && ev.reason ? String(ev.reason) : "Async error");
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        try {
+          viewport = document.getElementById("viewport");
+          wallLayer = document.getElementById("wall-layer");
+          starCanvas = document.getElementById("star-canvas");
+          starCtx = starCanvas ? starCanvas.getContext("2d") : null;
+          themeBtn = document.getElementById("theme-btn");
+          reelBtn = document.getElementById("reel-btn");
+          sizeBtn = document.getElementById("size-btn");
+          zoomOutBtn = document.getElementById("zoom-out-btn");
+          zoomInBtn = document.getElementById("zoom-in-btn");
+          resetBtn = document.getElementById("reset-btn");
+          hideUiBtn = document.getElementById("hide-ui-btn");
+          restoreUiBtn = document.getElementById("restore-ui-btn");
+          reelPill = document.getElementById("reel-pill");
+          reelExitHint = document.getElementById("reel-exit-hint");
+          reelExitHotspot = document.getElementById("reel-exit-hotspot");
+          inspectToast = document.getElementById("inspect-toast");
+          errorBanner = document.getElementById("error-banner");
+
+          buildWallCards();
+          resizeStars();
+          centerWallView();
+          bindControls();
+
+          lastRafTime = performance.now();
+          requestAnimationFrame(animate);
+        } catch (err) {
+          showError(err && err.message ? err.message : "Initialization failed");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
